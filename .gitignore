@@ -1,0 +1,18 @@
+# ===== Java / Maven / IntelliJ =====
+backend/target/
+backend/.idea/
+*.iml
+
+# ===== Flutter / Dart =====
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+
+# ===== Secrets (mots de passe, clés) =====
+*.env
+backend/src/main/resources/application-local.properties
+
+# ===== Fichiers système =====
+Thumbs.db
+.DS_Store
