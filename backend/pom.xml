@@ -16,6 +16,7 @@
 	<!-- 3. Version de Java -->
 	<properties>
 		<java.version>21</java.version>
+		<jjwt.version>0.12.7</jjwt.version>
 	</properties>
 
 	<!-- 4. Les dépendances (pas de numéro de version : le parent s'en charge). -->
@@ -72,6 +73,26 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
+		</dependency>
+		<!-- JJWT : API utilisée dans notre code -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>${jjwt.version}</version>
+		</dependency>
+		<!-- JJWT : implémentation, utilisée seulement à l'exécution -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>${jjwt.version}</version>
+			<scope>runtime</scope>
+		</dependency>
+		<!-- JJWT : lecture/écriture du JSON contenu dans le jeton -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>${jjwt.version}</version>
+			<scope>runtime</scope>
 		</dependency>
 	</dependencies>
 
