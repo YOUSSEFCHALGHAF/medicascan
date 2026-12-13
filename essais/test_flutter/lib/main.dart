@@ -1,8 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart';
 
 void main() => runApp(const TestEnvApp());
-
+String get baseUrl {
+  if (kIsWeb) return 'http://localhost:8081';            // Chrome
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    return 'http://10.0.2.2:8081';                       // émulateur Android
+  }
+  return 'http://localhost:8081';
+}
 class TestEnvApp extends StatelessWidget {
   const TestEnvApp({super.key});
 
