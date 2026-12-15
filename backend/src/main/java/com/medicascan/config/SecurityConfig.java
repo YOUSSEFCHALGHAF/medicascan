@@ -59,8 +59,9 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         // Routes réservées par rôle
                         .requestMatchers("/api/admin/**", "/api/test/**").hasRole("ADMIN")
-                        .requestMatchers("/api/medecin/**").hasRole("MEDECIN")
-                        .requestMatchers("/api/patients/**").hasRole("PATIENT")
+                        .requestMatchers("/api/medecin/**", "/api/syntheses/**").hasRole("MEDECIN")
+                        .requestMatchers("/api/patients/**", "/api/scans/**",
+                                "/api/anamneses/**", "/api/annuaire/**").hasRole("PATIENT")
                         // Tout le reste : il suffit d'être connecté (ex. GET /api/auth/me).
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/test/**").permitAll()   // ← ajouter cette ligne

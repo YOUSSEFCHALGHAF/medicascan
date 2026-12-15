@@ -1,0 +1,956 @@
+{
+    "clientName": "Thunder Client",
+    "collectionName": "MedicaScan API - partie 5",
+    "collectionId": "53e1277e-0067-436d-ad49-e33720c914a8",
+    "dateExported": "2026-12-15T22:44:04.483Z",
+    "version": "1.4",
+    "folders": [
+        {
+            "_id": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "07 - Anamnese (patient)",
+            "containerId": "",
+            "created": "2026-12-15T21:40:08.801Z",
+            "sortNum": 10000
+        },
+        {
+            "_id": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "08 - Anamnese (medecin)",
+            "containerId": "",
+            "created": "2026-12-15T22:18:13.327Z",
+            "sortNum": 20000
+        }
+    ],
+    "requests": [
+        {
+            "_id": "ebba19d9-51e8-4573-b969-98515d882377",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.1 – Connexion médecin",
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "sortNum": 10000,
+            "created": "2026-12-15T22:18:51.644Z",
+            "modified": "2026-12-15T22:18:51.644Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"email\": \"medecin@medicascan.tn\", \"motDePasse\": \"Medecin123!\" }"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                            "pm.environment.set(\"token\", pm.response.json().token);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "2c3d1246-e383-47f5-81f6-ae4ddb101b49",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.1 – Connexion patient",
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "sortNum": 20000,
+            "created": "2026-12-15T21:40:24.194Z",
+            "modified": "2026-12-15T21:40:24.194Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"email\": \"patient@medicascan.tn\", \"motDePasse\": \"Patient123!\" }"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                            "pm.environment.set(\"token\", pm.response.json().token);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "e513c3aa-2317-45eb-94be-121b99893404",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.2 – File d'attente",
+            "url": "{{baseUrl}}/api/medecin/anamneses/a-valider",
+            "method": "GET",
+            "sortNum": 20000,
+            "created": "2026-12-15T22:20:12.039Z",
+            "modified": "2026-12-15T22:20:12.039Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNzMyNDAsImV4cCI6MTc5NzQ1OTY0MH0.oYLhFl8vMgqyB8k22XlTy_sot6YJr3Qs24mIgIQyGe7x-8WSAJxpew6bIMaHxveoM0aHuZqqem9NAB-xw6Lopw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "const file = pm.response.json();",
+                            "",
+                            "pm.test(\"Les anamneses urgentes passent en premier\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.expect(file[0].niveauUrgence).to.eql(\"ELEVE\");",
+                            "});",
+                            "",
+                            "const normale = file.find(a => a.id === Number(pm.environment.get(\"anamneseId\")));",
+                            "pm.test(\"L'anamnese soumise en 7.7 est dans la file\", () => {",
+                            "    pm.expect(normale).to.not.be.undefined;",
+                            "});",
+                            "pm.environment.set(\"syntheseId\", normale.syntheseId);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "cc3a16e1-df0a-4bed-a638-75ada37e47a4",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.2 – Annuaire des médecins",
+            "url": "{{baseUrl}}/api/annuaire/medecins",
+            "method": "GET",
+            "sortNum": 30000,
+            "created": "2026-12-15T21:41:55.832Z",
+            "modified": "2026-12-15T21:41:55.832Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Au moins un medecin\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.expect(pm.response.json().length).to.be.at.least(1);",
+                            "});",
+                            "const karim = pm.response.json().find(m => m.nom === \"Trabelsi\");",
+                            "pm.environment.set(\"medecinId\", karim.id);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "f45a1c50-e668-402a-ba0f-b249999cb3dc",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.3 – Détail avec synthèse IA",
+            "url": "{{baseUrl}}/api/medecin/anamneses/1",
+            "method": "GET",
+            "sortNum": 30000,
+            "created": "2026-12-15T22:21:32.865Z",
+            "modified": "2026-12-15T22:21:32.865Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNzMyNDAsImV4cCI6MTc5NzQ1OTY0MH0.oYLhFl8vMgqyB8k22XlTy_sot6YJr3Qs24mIgIQyGe7x-8WSAJxpew6bIMaHxveoM0aHuZqqem9NAB-xw6Lopw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "const s = pm.response.json().synthese;",
+                            "console.log(\"Synthese IA :\", s);",
+                            "",
+                            "pm.test(\"Synthese structuree presente\", () => {",
+                            "    pm.expect(s.resume).to.be.a(\"string\").and.not.empty;",
+                            "    pm.expect(s.symptomes).to.be.an(\"array\");",
+                            "    pm.expect(s.questionsASuggerer).to.be.an(\"array\");",
+                            "    pm.expect(s.validee).to.be.false;",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "ddb1d4d9-0ba1-460b-820e-6b10e30bcf8c",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.3 – Créer un brouillon",
+            "url": "{{baseUrl}}/api/anamneses",
+            "method": "POST",
+            "sortNum": 40000,
+            "created": "2026-12-15T21:44:04.721Z",
+            "modified": "2026-12-15T21:44:04.721Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"motifConsultation\": \"Toux et fièvre depuis 3 jours\",",
+                    "  \"symptomes\": \"Toux sèche, fièvre à 38,5 °C le soir, fatigue, mal de gorge\",",
+                    "  \"antecedentsPersonnels\": \"Asthme léger dans l'enfance\",",
+                    "  \"antecedentsFamiliaux\": \"Père diabétique\",",
+                    "  \"modeDeVie\": \"Non-fumeuse, sport deux fois par semaine\",",
+                    "  \"texteLibre\": \"\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"201 et statut BROUILLON\", () => {",
+                            "    pm.response.to.have.status(201);",
+                            "    pm.expect(pm.response.json().statut).to.eql(\"BROUILLON\");",
+                            "});",
+                            "pm.environment.set(\"anamneseId\", pm.response.json().id);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "94342ffc-5383-4a2f-92da-2464a5a79327",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.4 – Détail de l'anamnèse urgente",
+            "url": "{{baseUrl}}/api/medecin/anamneses/3",
+            "method": "GET",
+            "sortNum": 40000,
+            "created": "2026-12-15T22:22:16.399Z",
+            "modified": "2026-12-15T22:22:16.399Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNzMyNDAsImV4cCI6MTc5NzQ1OTY0MH0.oYLhFl8vMgqyB8k22XlTy_sot6YJr3Qs24mIgIQyGe7x-8WSAJxpew6bIMaHxveoM0aHuZqqem9NAB-xw6Lopw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "const s = pm.response.json().synthese;",
+                            "pm.test(\"Urgence ELEVE et alerte des regles\", () => {",
+                            "    pm.expect(s.niveauUrgence).to.eql(\"ELEVE\");",
+                            "    pm.expect(s.alertes.join(\" \")).to.include(\"Douleur thoracique\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "7bf0f368-bd47-4c1c-a055-c88676cb8009",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.4 – Modifier le brouillon",
+            "url": "{{baseUrl}}/api/anamneses/1",
+            "method": "PUT",
+            "sortNum": 50000,
+            "created": "2026-12-15T21:45:08.473Z",
+            "modified": "2026-12-15T21:45:08.473Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"motifConsultation\": \"Toux et fièvre depuis 3 jours\",",
+                    "  \"symptomes\": \"Toux sèche, fièvre à 38,5 °C le soir, fatigue, mal de gorge\",",
+                    "  \"antecedentsPersonnels\": \"Asthme léger dans l'enfance\",",
+                    "  \"antecedentsFamiliaux\": \"Père diabétique\",",
+                    "  \"modeDeVie\": \"Non-fumeuse, sport deux fois par semaine\",",
+                    "\"texteLibre\": \"J'ai pris du Doliprane, ça soulage un peu la fièvre.\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Brouillon modifie\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.expect(pm.response.json().texteLibre).to.include(\"Doliprane\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "2690bc90-fde7-46ed-a735-51d16a73aebf",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.5 – Historique d'un patient suivi",
+            "url": "{{baseUrl}}/api/medecin/patients/3/anamneses",
+            "method": "GET",
+            "sortNum": 50000,
+            "created": "2026-12-15T22:23:01.533Z",
+            "modified": "2026-12-15T22:23:01.533Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNzMyNDAsImV4cCI6MTc5NzQ1OTY0MH0.oYLhFl8vMgqyB8k22XlTy_sot6YJr3Qs24mIgIQyGe7x-8WSAJxpew6bIMaHxveoM0aHuZqqem9NAB-xw6Lopw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Aucun brouillon visible par le medecin\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.response.json().forEach(a => pm.expect(a.statut).to.not.eql(\"BROUILLON\"));",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "5ea9f9bf-4c64-40a4-a297-66d4962ab6fe",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.5 – Brouillon invalide",
+            "url": "{{baseUrl}}/api/anamneses",
+            "method": "POST",
+            "sortNum": 60000,
+            "created": "2026-12-15T21:47:41.022Z",
+            "modified": "2026-12-15T21:47:41.022Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"motifConsultation\": \"\",",
+                    "  \"symptomes\": \"Toux sèche, fièvre à 38,5 °C le soir, fatigue, mal de gorge\",",
+                    "  \"antecedentsPersonnels\": \"Asthme léger dans l'enfance\",",
+                    "  \"antecedentsFamiliaux\": \"Père diabétique\",",
+                    "  \"modeDeVie\": \"Non-fumeuse, sport deux fois par semaine\",",
+                    "\"texteLibre\": \"J'ai pris du Doliprane, ça soulage un peu la fièvre.\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : motif obligatoire\", () => {",
+                            "    pm.response.to.have.status(400);",
+                            "    pm.expect(pm.response.json().details).to.have.property(\"motifConsultation\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "2387ab36-53ed-4acb-bf96-1cf33676783f",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.6 – Corriger et valider",
+            "url": "{{baseUrl}}/api/syntheses/1/validation",
+            "method": "PUT",
+            "sortNum": 60000,
+            "created": "2026-12-15T22:27:43.908Z",
+            "modified": "2026-12-15T22:27:43.908Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"correction\": \"Tableau compatible avec une infection virale des voies aériennes. À examiner : auscultation (antécédent d'asthme). Allergie à la pénicilline à retenir en cas d'antibiothérapie.\",",
+                    "  \"niveauUrgence\": \"FAIBLE\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNzMyNDAsImV4cCI6MTc5NzQ1OTY0MH0.oYLhFl8vMgqyB8k22XlTy_sot6YJr3Qs24mIgIQyGe7x-8WSAJxpew6bIMaHxveoM0aHuZqqem9NAB-xw6Lopw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Synthese validee par le medecin\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    const r = pm.response.json();",
+                            "    pm.expect(r.statut).to.eql(\"VALIDEE\");",
+                            "    pm.expect(r.synthese.validee).to.be.true;",
+                            "    pm.expect(r.synthese.medecinValidateur).to.eql(\"Dr Karim Trabelsi\");",
+                            "    pm.expect(r.synthese.niveauUrgence).to.eql(\"FAIBLE\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "30008254-c30d-481b-a99b-d55900aa1423",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.6 – Partager un brouillon",
+            "url": "{{baseUrl}}/api/patients/me/partages",
+            "method": "POST",
+            "sortNum": 70000,
+            "created": "2026-12-15T21:49:28.323Z",
+            "modified": "2026-12-15T21:49:28.323Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"medecinId\": 2, \"anamneseId\": 1 }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : il faut d'abord soumettre\", () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "55b75c74-dc18-4609-ab86-53a4740c5059",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.7 – Valider une deuxième fois",
+            "url": "{{baseUrl}}/api/syntheses/1/validation",
+            "method": "PUT",
+            "sortNum": 70000,
+            "created": "2026-12-15T22:29:39.524Z",
+            "modified": "2026-12-15T22:29:39.524Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"correction\": \"Tableau compatible avec une infection virale des voies aériennes. À examiner : auscultation (antécédent d'asthme). Allergie à la pénicilline à retenir en cas d'antibiothérapie.\",",
+                    "  \"niveauUrgence\": \"FAIBLE\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNzMyNDAsImV4cCI6MTc5NzQ1OTY0MH0.oYLhFl8vMgqyB8k22XlTy_sot6YJr3Qs24mIgIQyGe7x-8WSAJxpew6bIMaHxveoM0aHuZqqem9NAB-xw6Lopw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : deja validee\", () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "dec0b443-690c-4ec0-bf35-0e6242bbd8a1",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.7 – Soumettre (analyse IA)",
+            "url": "{{baseUrl}}/api/anamneses/1/soumission",
+            "method": "POST",
+            "sortNum": 80000,
+            "created": "2026-12-15T21:51:43.038Z",
+            "modified": "2026-12-15T21:51:43.038Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"medecinId\": 2, \"anamneseId\": 1 }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 et statut ANALYSEE\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.expect(pm.response.json().statut).to.eql(\"ANALYSEE\");",
+                            "});",
+                            "pm.test(\"Le patient ne voit pas encore la synthese (non validee)\", () => {",
+                            "    pm.expect(pm.response.json().synthese).to.be.null;",
+                            "});",
+                            "pm.test(\"Pas de message d'urgence pour une toux\", () => {",
+                            "    pm.expect(pm.response.json().messageUrgence).to.be.null;",
+                            "});",
+                            "console.log(\"Duree de la soumission :\", pm.response.responseTime, \"ms\");"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "273d6612-8813-4867-81ba-b094dd4df7b7",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.8 – Patient non suivi",
+            "url": "{{baseUrl}}/api/medecin/patients/4/anamneses",
+            "method": "GET",
+            "sortNum": 80000,
+            "created": "2026-12-15T22:30:20.257Z",
+            "modified": "2026-12-15T22:30:20.257Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "pm.test(\"403 : pas de partage, pas d'acces\", () => pm.response.to.have.status(403));"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNzMyNDAsImV4cCI6MTc5NzQ1OTY0MH0.oYLhFl8vMgqyB8k22XlTy_sot6YJr3Qs24mIgIQyGe7x-8WSAJxpew6bIMaHxveoM0aHuZqqem9NAB-xw6Lopw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : deja validee\", () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "7c8b6b69-43ed-4ee3-8f86-ace651719cd1",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.8 – Modifier après soumission",
+            "url": "{{baseUrl}}/api/anamneses/2",
+            "method": "PUT",
+            "sortNum": 90000,
+            "created": "2026-12-15T22:08:16.477Z",
+            "modified": "2026-12-15T22:08:16.477Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"motifConsultation\": \"Toux et fièvre depuis 3 jours\",",
+                    "  \"symptomes\": \"Toux sèche, fièvre à 38,5 °C le soir, fatigue, mal de gorge\",",
+                    "  \"antecedentsPersonnels\": \"Asthme léger dans l'enfance\",",
+                    "  \"antecedentsFamiliaux\": \"Père diabétique\",",
+                    "  \"modeDeVie\": \"Non-fumeuse, sport deux fois par semaine\",",
+                    "\"texteLibre\": \"J'ai pris du Doliprane, ça soulage un peu la fièvre.\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : une anamnese soumise est figee\", () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "9fcd9aec-aa8f-4026-89af-7ab20496b5f4",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.9 – Reconnexion patient",
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "sortNum": 90000,
+            "created": "2026-12-15T22:33:21.554Z",
+            "modified": "2026-12-15T22:33:21.554Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"email\": \"patient@medicascan.tn\", \"motDePasse\": \"Patient123!\" }"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                            "pm.environment.set(\"token\", pm.response.json().token);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "2dda0349-a8fd-47c4-91af-edd51d5d930f",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.9 – Soumettre une deuxième fois",
+            "url": "{{baseUrl}}/api/anamneses/1/soumission",
+            "method": "POST",
+            "sortNum": 100000,
+            "created": "2026-12-15T22:09:22.558Z",
+            "modified": "2026-12-15T22:09:22.558Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"medecinId\": 2, \"anamneseId\": 1 }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : deja analysee\", () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "15dab33c-ee92-421f-9e92-5b7b1e20ecbf",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.10 – Le patient voit la synthèse validée",
+            "url": "{{baseUrl}}/api/anamneses/1",
+            "method": "GET",
+            "sortNum": 100000,
+            "created": "2026-12-15T22:35:16.683Z",
+            "modified": "2026-12-15T22:35:16.683Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzQyNTUsImV4cCI6MTc5NzQ2MDY1NX0.4pOkWxkWadu7kfhymKEQge61rfcriSr4qrPslA7UdYDYM38R6fUT9q2Pph-6GnB1NzZs-j0yJW6DX6GliftMbA"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Synthese visible apres validation, avec la correction du medecin\", () => {",
+                            "    const s = pm.response.json().synthese;",
+                            "    pm.expect(s).to.not.be.null;",
+                            "    pm.expect(s.validee).to.be.true;",
+                            "    pm.expect(s.correctionMedecin).to.include(\"asthme\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "2b55f712-6e88-419c-8251-8fe6df7b7a31",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.10 – Partager l'anamnèse avec le médecin",
+            "url": "{{baseUrl}}/api/patients/me/partages",
+            "method": "POST",
+            "sortNum": 110000,
+            "created": "2026-12-15T22:10:09.845Z",
+            "modified": "2026-12-15T22:10:09.845Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"medecinId\": 2, \"anamneseId\": 1 }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"201 et bon medecin\", () => {",
+                            "    pm.response.to.have.status(201);",
+                            "    pm.expect(pm.response.json().nom).to.eql(\"Trabelsi\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "1d2adcfb-db60-4c8c-b8ec-3ed29f45131e",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "002ea659-1ac6-409a-8d17-10c052895d51",
+            "name": "8.11 – Synthèse non validée toujours cachée",
+            "url": "{{baseUrl}}/api/anamneses/3",
+            "method": "GET",
+            "sortNum": 110000,
+            "created": "2026-12-15T22:38:27.339Z",
+            "modified": "2026-12-15T22:38:27.339Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzQyNTUsImV4cCI6MTc5NzQ2MDY1NX0.4pOkWxkWadu7kfhymKEQge61rfcriSr4qrPslA7UdYDYM38R6fUT9q2Pph-6GnB1NzZs-j0yJW6DX6GliftMbA"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Synthese cachee mais message d'urgence toujours affiche\", () => {",
+                            "    const r = pm.response.json();",
+                            "    pm.expect(r.synthese).to.be.null;",
+                            "    pm.expect(r.messageUrgence).to.include(\"190\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "0ff595fd-6fcd-4977-8905-334d3aa035ef",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.11 – Partager une deuxième fois",
+            "url": "{{baseUrl}}/api/patients/me/partages",
+            "method": "POST",
+            "sortNum": 120000,
+            "created": "2026-12-15T22:11:08.021Z",
+            "modified": "2026-12-15T22:11:08.021Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"medecinId\": 2, \"anamneseId\": 1 }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"409 : deja partagee\", () => pm.response.to.have.status(409));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "70e553fd-444f-4798-abc9-c5fe366f2150",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.12 – Créer une anamnèse urgente",
+            "url": "{{baseUrl}}/api/anamneses",
+            "method": "POST",
+            "sortNum": 130000,
+            "created": "2026-12-15T22:11:50.739Z",
+            "modified": "2026-12-15T22:11:50.739Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"motifConsultation\": \"Douleur à la poitrine\",",
+                    "  \"symptomes\": \"Douleur à la poitrine qui serre depuis une heure, qui descend dans le bras gauche, avec des sueurs\",",
+                    "  \"antecedentsPersonnels\": \"Hypertension artérielle\",",
+                    "  \"antecedentsFamiliaux\": \"Père : infarctus à 55 ans\",",
+                    "  \"modeDeVie\": \"Fumeuse, un paquet par jour\",",
+                    "  \"texteLibre\": \"\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                            "pm.environment.set(\"anamneseUrgenteId\", pm.response.json().id);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "8d57e4c3-5464-4b83-a118-b47742363cf8",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.13 – Soumettre l'anamnèse urgente",
+            "url": "{{baseUrl}}/api/anamneses/3/soumission",
+            "method": "POST",
+            "sortNum": 140000,
+            "created": "2026-12-15T22:12:46.074Z",
+            "modified": "2026-12-15T22:12:46.074Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"motifConsultation\": \"Douleur à la poitrine\",",
+                    "  \"symptomes\": \"Douleur à la poitrine qui serre depuis une heure, qui descend dans le bras gauche, avec des sueurs\",",
+                    "  \"antecedentsPersonnels\": \"Hypertension artérielle\",",
+                    "  \"antecedentsFamiliaux\": \"Père : infarctus à 55 ans\",",
+                    "  \"modeDeVie\": \"Fumeuse, un paquet par jour\",",
+                    "  \"texteLibre\": \"\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Message d'urgence immediat avec le numero du SAMU\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.expect(pm.response.json().messageUrgence).to.include(\"190\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "0c94dbb5-77ce-484d-8a7b-e49e4fad442a",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.14 – Partager l'anamnèse urgente",
+            "url": "{{baseUrl}}/api/patients/me/partages",
+            "method": "POST",
+            "sortNum": 150000,
+            "created": "2026-12-15T22:14:18.583Z",
+            "modified": "2026-12-15T22:14:18.583Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"medecinId\": 2, \"anamneseId\": 3 }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"201\", () => pm.response.to.have.status(201));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "644f9fac-4d11-4dca-9dda-9603be01cb29",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.15 – Mes médecins",
+            "url": "{{baseUrl}}/api/patients/me/medecins",
+            "method": "GET",
+            "sortNum": 160000,
+            "created": "2026-12-15T22:15:58.067Z",
+            "modified": "2026-12-15T22:15:58.067Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"medecinId\": 2, \"anamneseId\": 3 }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Le Dr Trabelsi a acces a mon dossier\", () => {",
+                            "    pm.expect(pm.response.json().map(m => m.nom)).to.include(\"Trabelsi\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "22a9962d-40f6-4c67-9f68-9b2ad08cf675",
+            "colId": "53e1277e-0067-436d-ad49-e33720c914a8",
+            "containerId": "fd715729-145b-4a9e-9b60-197ea713b970",
+            "name": "7.16 – Mes anamnèses",
+            "url": "{{baseUrl}}/api/anamneses",
+            "method": "GET",
+            "sortNum": 170000,
+            "created": "2026-12-15T22:16:34.696Z",
+            "modified": "2026-12-15T22:16:34.696Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"medecinId\": 2, \"anamneseId\": 3 }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNzA5NTksImV4cCI6MTc5NzQ1NzM1OX0.xtu9cYAhm-Ua690y2fcQzHVyDNIk0zAj6KXN2D4525z_CocI875mOHCki1dVjrsjzmbGBfwNAXmlHt_-hQ3edQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Au moins 2 anamneses\", () => pm.expect(pm.response.json().length).to.be.at.least(2));"
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "ref": "D7nIUUeNTzZAQnd92tCprEml7ixM8-6W5hRv-eR__f8e54r39o6PQFMfOvG9w-uw7yk3MtRc6GQY_CAxibd40Q"
+}

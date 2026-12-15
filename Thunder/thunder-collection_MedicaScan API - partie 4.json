@@ -1,0 +1,482 @@
+{
+    "clientName": "Thunder Client",
+    "collectionName": "MedicaScan API - partie 4",
+    "collectionId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+    "dateExported": "2026-12-15T21:17:32.874Z",
+    "version": "1.4",
+    "folders": [
+        {
+            "_id": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "06 - Scans",
+            "containerId": "",
+            "created": "2026-12-15T21:01:34.135Z",
+            "sortNum": 10000
+        }
+    ],
+    "requests": [
+        {
+            "_id": "2a0899c3-8bbd-4088-941a-2e2429b40823",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.1 – Connexion patient",
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "sortNum": 10000,
+            "created": "2026-12-15T21:02:19.309Z",
+            "modified": "2026-12-15T21:02:19.309Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"email\": \"patient@medicascan.tn\", \"motDePasse\": \"Patient123!\" }"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                            "pm.environment.set(\"token\", pm.response.json().token);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "87c58eea-ebb9-4a4b-b169-08a0ffb46ad7",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.2 – Scanner Doliprane",
+            "url": "{{baseUrl}}/api/scans",
+            "method": "POST",
+            "sortNum": 20000,
+            "created": "2026-12-15T21:03:22.557Z",
+            "modified": "2026-12-15T21:03:22.557Z",
+            "headers": [],
+            "body": {
+                "type": "formdata",
+                "raw": [],
+                "form": [],
+                "files": [
+                    {
+                        "name": "image",
+                        "value": "d:\\les projets\\medicascan\\application mobile\\medicascan\\images-test\\doliprane-synthetique.png"
+                    }
+                ]
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                            "",
+                            "const r = pm.response.json();",
+                            "console.log(\"Texte OCR :\", r.texteOcr);",
+                            "console.log(\"Lecture IA :\", r.lectureIa);",
+                            "console.log(`Durees : OCR ${r.dureeOcrMs} ms, IA ${r.dureeIaMs} ms, total ${r.dureeTotaleMs} ms`);",
+                            "",
+                            "pm.test(\"Doliprane reconnu et verifie dans la base\", () => {",
+                            "    pm.expect(r.statut).to.eql(\"RECONNU\");",
+                            "    pm.expect(r.verifieEnBase).to.be.true;",
+                            "    pm.expect(r.medicament.nomCommercial).to.eql(\"Doliprane\");",
+                            "});",
+                            "",
+                            "pm.test(\"Aucune alerte (pas d'allergie au paracetamol)\", () => {",
+                            "    pm.expect(r.alertes).to.be.empty;",
+                            "});",
+                            "",
+                            "pm.environment.set(\"scanIdDoliprane\", r.id);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "990332dc-006f-48ca-922b-99360646793e",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.2b – Photo réelle",
+            "url": "{{baseUrl}}/api/scans",
+            "method": "POST",
+            "sortNum": 25000,
+            "created": "2026-12-15T21:14:32.391Z",
+            "modified": "2026-12-15T21:14:32.391Z",
+            "headers": [],
+            "body": {
+                "type": "formdata",
+                "raw": [],
+                "form": [],
+                "files": [
+                    {
+                        "name": "image",
+                        "value": "d:\\les projets\\medicascan\\application mobile\\medicascan\\images-test\\doliprane.jpg"
+                    }
+                ]
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                            "",
+                            "const r = pm.response.json();",
+                            "console.log(\"Texte OCR :\", r.texteOcr);",
+                            "console.log(\"Lecture IA :\", r.lectureIa);",
+                            "console.log(`Durees : OCR ${r.dureeOcrMs} ms, IA ${r.dureeIaMs} ms, total ${r.dureeTotaleMs} ms`);",
+                            "",
+                            "pm.test(\"Doliprane reconnu et verifie dans la base\", () => {",
+                            "    pm.expect(r.statut).to.eql(\"RECONNU\");",
+                            "    pm.expect(r.verifieEnBase).to.be.true;",
+                            "    pm.expect(r.medicament.nomCommercial).to.eql(\"Doliprane\");",
+                            "});",
+                            "",
+                            "pm.test(\"Aucune alerte (pas d'allergie au paracetamol)\", () => {",
+                            "    pm.expect(r.alertes).to.be.empty;",
+                            "});",
+                            "",
+                            "pm.environment.set(\"scanIdDoliprane\", r.id);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "95c4e182-eaa4-4827-adb1-6fcba042076b",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.3 – Scanner Augmentin (alerte allergie)",
+            "url": "{{baseUrl}}/api/scans",
+            "method": "POST",
+            "sortNum": 30000,
+            "created": "2026-12-15T21:05:05.265Z",
+            "modified": "2026-12-15T21:05:05.265Z",
+            "headers": [],
+            "body": {
+                "type": "formdata",
+                "raw": [],
+                "form": [],
+                "files": [
+                    {
+                        "name": "image",
+                        "value": "d:\\les projets\\medicascan\\application mobile\\medicascan\\images-test\\augmentin-synthetique.png"
+                    }
+                ]
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                            "",
+                            "const r = pm.response.json();",
+                            "",
+                            "pm.test(\"Augmentin reconnu\", () => {",
+                            "    pm.expect(r.statut).to.eql(\"RECONNU\");",
+                            "    pm.expect(r.medicament.nomCommercial).to.eql(\"Augmentin\");",
+                            "});",
+                            "",
+                            "pm.test(\"Alerte : Amira est allergique a la penicilline\", () => {",
+                            "    pm.expect(r.alertes).to.have.lengthOf.at.least(1);",
+                            "    console.log(\"Alerte :\", r.alertes[0]);",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "20d4deb9-d61a-430b-b695-1bd6f62c50b4",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.4 – Image sans texte",
+            "url": "{{baseUrl}}/api/scans",
+            "method": "POST",
+            "sortNum": 40000,
+            "created": "2026-12-15T21:05:51.528Z",
+            "modified": "2026-12-15T21:05:51.528Z",
+            "headers": [],
+            "body": {
+                "type": "formdata",
+                "raw": [],
+                "form": [],
+                "files": [
+                    {
+                        "name": "image",
+                        "value": "d:\\les projets\\medicascan\\application mobile\\medicascan\\images-test\\vide.png"
+                    }
+                ]
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"201 avec statut NON_RECONNU\", () => {",
+                            "    pm.response.to.have.status(201);",
+                            "    const r = pm.response.json();",
+                            "    pm.expect(r.statut).to.eql(\"NON_RECONNU\");",
+                            "    pm.expect(r.message).to.include(\"Reprenez la photo\");",
+                            "    pm.environment.set(\"scanIdVide\", r.id);",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "7b37127d-7f76-44e1-9c06-308be0a253fe",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.5 – Mauvais format de fichier",
+            "url": "{{baseUrl}}/api/scans",
+            "method": "POST",
+            "sortNum": 50000,
+            "created": "2026-12-15T21:06:43.079Z",
+            "modified": "2026-12-15T21:06:43.079Z",
+            "headers": [],
+            "body": {
+                "type": "formdata",
+                "raw": [],
+                "form": [],
+                "files": [
+                    {
+                        "name": "image",
+                        "value": "d:\\les projets\\medicascan\\application mobile\\medicascan\\README.md"
+                    }
+                ]
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : format refuse\", () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "621237fe-ad15-427d-8efe-254d0d282619",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.6 – Fichier manquant",
+            "url": "{{baseUrl}}/api/scans",
+            "method": "POST",
+            "sortNum": 60000,
+            "created": "2026-12-15T21:07:27.180Z",
+            "modified": "2026-12-15T21:07:27.180Z",
+            "headers": [],
+            "body": {
+                "type": "formdata",
+                "raw": [],
+                "form": [
+                    {
+                        "name": "Text",
+                        "value": ""
+                    }
+                ]
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : champ image manquant\", () => {",
+                            "    pm.response.to.have.status(400);",
+                            "    pm.expect(pm.response.json().message).to.include(\"image\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "c779d8bb-53d0-4159-961a-235556a4ae4f",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.7 – Historique",
+            "url": "{{baseUrl}}/api/scans",
+            "method": "GET",
+            "sortNum": 70000,
+            "created": "2026-12-15T21:09:03.825Z",
+            "modified": "2026-12-15T21:09:03.826Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Historique trie du plus recent au plus ancien\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    const scans = pm.response.json();",
+                            "    pm.expect(scans.length).to.be.at.least(3);",
+                            "    pm.expect(new Date(scans[0].dateScan) >= new Date(scans[1].dateScan)).to.be.true;",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "a5be7e53-61ad-4443-bad3-e40a39225557",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.8 – Confirmer le scan Doliprane",
+            "url": "{{baseUrl}}/api/scans/1/confirmation",
+            "method": "PUT",
+            "sortNum": 80000,
+            "created": "2026-12-15T21:09:46.559Z",
+            "modified": "2026-12-15T21:09:46.559Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"posologie\": \"1 comprimé si douleur, 3 par jour maximum\" }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Scan confirme\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.expect(pm.response.json().statut).to.eql(\"CONFIRME\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "4cf2bcbd-729e-4d0c-b6cd-1c98898aa3a2",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.9 – Confirmer une deuxième fois",
+            "url": "{{baseUrl}}/api/scans/1/confirmation",
+            "method": "PUT",
+            "sortNum": 90000,
+            "created": "2026-12-15T21:11:22.653Z",
+            "modified": "2026-12-15T21:11:22.653Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"posologie\": \"1 comprimé si douleur, 3 par jour maximum\" }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : deja confirme\", () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "d3e72dfa-6a97-402a-98cc-a6f038dbeb51",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.10 – Confirmer le scan sans texte",
+            "url": "{{baseUrl}}/api/scans/3/confirmation",
+            "method": "PUT",
+            "sortNum": 100000,
+            "created": "2026-12-15T21:11:50.056Z",
+            "modified": "2026-12-15T21:11:50.056Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"posologie\": \"1 comprimé si douleur, 3 par jour maximum\" }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : medicament non verifie\", () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "b4a41a09-db40-4f34-bcac-3a5011991d55",
+            "colId": "c5f104b7-310d-40f9-9ca1-77e96818139f",
+            "containerId": "de1596ae-8922-49ef-8117-a6275e2dd671",
+            "name": "6.11 – Le traitement apparaît dans le dossier",
+            "url": "{{baseUrl}}/api/patients/me",
+            "method": "GET",
+            "sortNum": 110000,
+            "created": "2026-12-15T21:13:11.675Z",
+            "modified": "2026-12-15T21:13:11.675Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"posologie\": \"1 comprimé si douleur, 3 par jour maximum\" }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjg2MTksImV4cCI6MTc5NzQ1NTAxOX0.CLbbzWEEtVA5Merhebn0yaNUnIP4EdlXvLMh-_VJJ5bEAMyUD9WyS7nPsFd7m8FwcAaO2d2tuwgQGWhaxWiWmw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Doliprane dans les traitements en cours\", () => {",
+                            "    const traitements = pm.response.json().traitements;",
+                            "    pm.expect(traitements.map(t => t.medicament)).to.include(\"Doliprane\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "ref": "K5o1bgXbvZcmRTRNLs_yjFcTjUCLpRSQYrrYxOiippMupd8PckrIuuJyrvP9g0Sc2tlOcVoYxS3ZrYEUAjOWpw"
+}

@@ -1,0 +1,92 @@
+{
+    "clientName": "Thunder Client",
+    "collectionName": "MedicaScan API - partie 2",
+    "collectionId": "75697a5d-b5da-4b58-9206-5491a5beddf5",
+    "dateExported": "2026-12-15T20:58:29.351Z",
+    "version": "1.4",
+    "folders": [
+        {
+            "_id": "828a5f59-3c7b-43a0-bb14-6da82f4be2b7",
+            "name": "99 - Tests etape 3",
+            "containerId": "",
+            "created": "2026-12-15T19:34:52.083Z",
+            "sortNum": 10000
+        }
+    ],
+    "requests": [
+        {
+            "_id": "85d4d9db-8197-4162-b55c-39275b2f55af",
+            "colId": "75697a5d-b5da-4b58-9206-5491a5beddf5",
+            "containerId": "828a5f59-3c7b-43a0-bb14-6da82f4be2b7",
+            "name": "/api/test/stats",
+            "url": "{{baseUrl}}/api/test/stats",
+            "method": "GET",
+            "sortNum": 10000,
+            "created": "2026-12-15T19:26:38.578Z",
+            "modified": "2026-12-15T19:26:38.578Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBtZWRpY2FzY2FuLnRuIiwiaWQiOjEsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NzM2MzAwNSwiZXhwIjoxNzk3NDQ5NDA1fQ.s6LZMi2iO6gB9sBpp7bYf6utpE0lF635aauO9YcUvNHU4Zp6eKW7lQGGD6yyq4tifv-tOmYu7bUeFBsNo6_5KA"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Le backend repond (200)\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "",
+                            "const json = pm.response.json();",
+                            "",
+                            "pm.test(\"6 medicaments de test\", function () {",
+                            "    pm.expect(json.medicaments).to.eql(6);",
+                            "});",
+                            "",
+                            "pm.test(\"3 utilisateurs de test\", function () {",
+                            "    pm.expect(json.utilisateurs).to.eql(3);",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "d0bc8024-b301-4d85-9375-11db0c3780d7",
+            "colId": "75697a5d-b5da-4b58-9206-5491a5beddf5",
+            "containerId": "828a5f59-3c7b-43a0-bb14-6da82f4be2b7",
+            "name": "/api/test/medicaments?q=paracetamol",
+            "url": "{{baseUrl}}/api/test/medicaments?q=GSK",
+            "method": "GET",
+            "sortNum": 20000,
+            "created": "2026-12-15T19:34:01.612Z",
+            "modified": "2026-12-15T19:34:01.612Z",
+            "headers": [],
+            "params": [
+                {
+                    "name": "q",
+                    "value": "GSK",
+                    "isPath": false
+                }
+            ],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBtZWRpY2FzY2FuLnRuIiwiaWQiOjEsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NzM2MzAwNSwiZXhwIjoxNzk3NDQ5NDA1fQ.s6LZMi2iO6gB9sBpp7bYf6utpE0lF635aauO9YcUvNHU4Zp6eKW7lQGGD6yyq4tifv-tOmYu7bUeFBsNo6_5KA"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Doliprane et Dafalgan trouves\", function () {",
+                            "    const resultats = pm.response.json();",
+                            "    pm.expect(resultats).to.have.lengthOf(2);",
+                            "    pm.expect(resultats.join(\" \")).to.include(\"Doliprane\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "ref": "j72sPxSnwNziB9sb9zeL7vVbWU_KxuYF0VysK3PhEubDxRbWrlyjXq9xKPFYxyBgktctL2PuRI1JGtGvCM94Sg"
+}

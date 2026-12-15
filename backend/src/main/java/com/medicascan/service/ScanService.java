@@ -74,7 +74,7 @@ public class ScanService {
             }
 
             // 3. LLM local : texte → JSON structuré
-            IaService.ReponseIa reponseIa = iaService.analyserTexteEmballage(texte);
+            IaService.ReponseIa<ResultatIaMedicament> reponseIa = iaService.analyserTexteEmballage(texte);
             dureeIa = reponseIa.dureeMs();
             scan.setResultatIaJson(reponseIa.jsonBrut());
             ResultatIaMedicament lecture = reponseIa.resultat();

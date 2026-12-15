@@ -1,0 +1,163 @@
+{
+    "clientName": "Thunder Client",
+    "collectionName": "MedicaScan API - partie 1",
+    "collectionId": "3e426641-3923-4640-97f9-7a614eb9f6ef",
+    "dateExported": "2026-12-15T19:18:20.904Z",
+    "version": "1.4",
+    "folders": [
+        {
+            "_id": "d1ca810a-6ff4-40b1-a9d1-a53fd9576507",
+            "name": "00 - IA locale (Ollama)",
+            "containerId": "",
+            "created": "2026-12-15T19:06:21.004Z",
+            "sortNum": 10000
+        },
+        {
+            "_id": "e094d9f3-a1c3-4e6f-89b7-9d3a65713c15",
+            "name": "01 - Authentification",
+            "containerId": "",
+            "created": "2026-12-15T19:06:31.109Z",
+            "sortNum": 20000
+        },
+        {
+            "_id": "d73a1035-eb9f-4c93-8b99-e0555ab9fb14",
+            "name": " 02 - Scans",
+            "containerId": "",
+            "created": "2026-12-15T19:06:41.358Z",
+            "sortNum": 30000
+        },
+        {
+            "_id": "330c3112-bc22-49f4-88ad-8d92d0c2e5b6",
+            "name": " 03 - Anamneses",
+            "containerId": "",
+            "created": "2026-12-15T19:07:00.185Z",
+            "sortNum": 40000
+        },
+        {
+            "_id": "5177f431-0d92-4079-bc67-98b2c3b3f07f",
+            "name": " 04 - Medecin ",
+            "containerId": "",
+            "created": "2026-12-15T19:07:09.882Z",
+            "sortNum": 50000
+        },
+        {
+            "_id": "e385cab4-c9a4-444a-8de7-a46b5fb7adb6",
+            "name": "05 - Admin",
+            "containerId": "",
+            "created": "2026-12-15T19:07:18.955Z",
+            "sortNum": 60000
+        }
+    ],
+    "requests": [
+        {
+            "_id": "2aad5c0d-bd48-4bcc-91f7-b42a7f2673f2",
+            "colId": "3e426641-3923-4640-97f9-7a614eb9f6ef",
+            "containerId": "d1ca810a-6ff4-40b1-a9d1-a53fd9576507",
+            "name": "Lister les modeles",
+            "url": "{{ollamaUrl}}/api/tags",
+            "method": "GET",
+            "sortNum": 40000,
+            "created": "2026-12-15T19:08:09.490Z",
+            "modified": "2026-12-15T19:08:09.490Z",
+            "headers": [],
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Ollama repond (code 200)\", function () {\r",
+                            " pm.response.to.have.status(200);\r",
+                            "});\r",
+                            "pm.test(\"Le modele choisi est installe\", function () {\r",
+                            " const noms = pm.response.json().models.map(m => m.name);\r",
+                            " pm.expect(noms).to.include(pm.environment.get(\"modele\"));\r",
+                            "});\r",
+                            ""
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "9f85082a-6fff-4191-8990-210e613cd4da",
+            "colId": "3e426641-3923-4640-97f9-7a614eb9f6ef",
+            "containerId": "d1ca810a-6ff4-40b1-a9d1-a53fd9576507",
+            "name": "Extraire medicament (JSON)",
+            "url": "{{ollamaUrl}}/api/generate",
+            "method": "POST",
+            "sortNum": 50000,
+            "created": "2026-12-15T19:08:59.625Z",
+            "modified": "2026-12-15T19:08:59.625Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{\r",
+                    "  \"model\": \"{{modele}}\",\r",
+                    "  \"prompt\": \"Tu es un assistant pharmaceutique. Reponds UNIQUEMENT en JSON avec les cles nomCommercial, dci, dosage, forme, laboratoire, confiance. Si une information est absente, mets null. Texte OCR : AUGMENTIN 1g/125mg amoxicilline acide clavulanique poudre pour suspension buvable en sachets GSK\",\r",
+                    "  \"format\": \"json\",\r",
+                    "  \"stream\": false,\r",
+                    "  \"options\": { \"temperature\": 0 }\r",
+                    "}"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "const corps = pm.response.json();",
+                            "",
+                            "// Ollama renvoie le JSON du modele sous forme de texte dans \"response\"",
+                            "const medicament = JSON.parse(corps.response);",
+                            "console.log(\"Medicament extrait :\", medicament);",
+                            "",
+                            "pm.test(\"La reponse contient les cles attendues\", function () {",
+                            "    pm.expect(medicament).to.have.property(\"nomCommercial\");",
+                            "    pm.expect(medicament).to.have.property(\"dci\");",
+                            "    pm.expect(medicament).to.have.property(\"dosage\");",
+                            "});",
+                            "",
+                            "pm.test(\"Reponse en moins de 60 secondes\", function () {",
+                            "    pm.expect(pm.response.responseTime).to.be.below(60000);",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "f9a4dae0-5e5b-47c0-987a-db780ac83267",
+            "colId": "3e426641-3923-4640-97f9-7a614eb9f6ef",
+            "containerId": "e094d9f3-a1c3-4e6f-89b7-9d3a65713c15",
+            "name": "Login",
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "sortNum": 60000,
+            "created": "2026-12-15T19:13:58.458Z",
+            "modified": "2026-12-15T19:13:58.458Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  ",
+                    "}"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "// Enregistre automatiquement le JWT renvoye par le backend",
+                            "const json = pm.response.json();",
+                            "pm.environment.set(\"token\", json.token);",
+                            "console.log(\"Token enregistre dans l'environnement Local\");"
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "ref": "P3gqJkb2F1-HGIjqupIWiWA786FvsK1RJBd8kp6mI6uB7Uo_GaX8Cz0gsw8FVhhRrOs8g8knT4Tblai_nBrPJQ"
+}

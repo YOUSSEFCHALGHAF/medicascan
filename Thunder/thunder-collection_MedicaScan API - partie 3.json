@@ -1,0 +1,818 @@
+{
+    "clientName": "Thunder Client",
+    "collectionName": "MedicaScan API - partie 3",
+    "collectionId": "2570f20a-8459-4d28-963e-bc00871b858e",
+    "dateExported": "2026-12-15T20:58:37.303Z",
+    "version": "1.4",
+    "folders": [
+        {
+            "_id": "b32006a4-c5bb-4104-b230-48ae5121b1f0",
+            "name": "01 - Authentification",
+            "containerId": "",
+            "created": "2026-12-15T19:40:12.831Z",
+            "sortNum": 20000
+        },
+        {
+            "_id": "216f2653-37d2-4ff1-862f-821c9ea46398",
+            "name": "02 - Patient",
+            "containerId": "",
+            "created": "2026-12-15T20:07:01.850Z",
+            "sortNum": 40000
+        },
+        {
+            "_id": "59fbbea0-05e5-4a6a-955c-cc917b9be220",
+            "name": "04 - Medecin",
+            "containerId": "",
+            "created": "2026-12-15T20:17:32.479Z",
+            "sortNum": 50000
+        },
+        {
+            "_id": "d8a1ab72-034b-4de4-9586-84802cdf8885",
+            "name": "05 - Admin",
+            "containerId": "",
+            "created": "2026-12-15T20:27:42.908Z",
+            "sortNum": 60000
+        }
+    ],
+    "requests": [
+        {
+            "_id": "f98f8c82-12ae-4b75-8ad2-226bca7c31a4",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "b32006a4-c5bb-4104-b230-48ae5121b1f0",
+            "name": " 1.1 - Inscription d'un nouveau patient",
+            "url": "{{baseUrl}}/api/auth/register",
+            "method": "POST",
+            "sortNum": 40000,
+            "created": "2026-12-15T19:40:46.556Z",
+            "modified": "2026-12-15T19:40:46.556Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"nom\": \"Test2\",",
+                    "  \"prenom\": \"Patient\",",
+                    "  \"email\": \"test2@example.com\",",
+                    "  \"motDePasse\": \"Test1234!\",",
+                    "  \"telephone\": \"+216 20 000 000\",",
+                    "  \"dateNaissance\": \"1995-03-21\",",
+                    "  \"sexe\": \"M\",",
+                    "  \"groupeSanguin\": \"O+\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "const email = \"test\" + Date.now() + \"@medicascan.tn\";",
+                            "pm.environment.set(\"emailTest\", email);",
+                            "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                            "",
+                            "const json = pm.response.json();",
+                            "",
+                            "pm.test(\"Un jeton est renvoye\", () => {",
+                            "    pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+                            "    pm.expect(json.type).to.eql(\"Bearer\");",
+                            "});",
+                            "",
+                            "pm.test(\"Role PATIENT et aucun mot de passe dans la reponse\", () => {",
+                            "    pm.expect(json.utilisateur.role).to.eql(\"PATIENT\");",
+                            "    pm.expect(json.utilisateur).to.not.have.property(\"motDePasse\");",
+                            "});",
+                            "",
+                            "// Garde l'id de ce patient pour les tests du medecin et de l'admin",
+                            "pm.environment.set(\"nouveauPatientId\", json.utilisateur.id);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "6976eb4c-db67-4bc4-861d-3ea7fa3d7fb9",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "b32006a4-c5bb-4104-b230-48ae5121b1f0",
+            "name": "1.2 – Inscription avec un e-mail déjà utilisé",
+            "url": "{{baseUrl}}/api/auth/register",
+            "method": "POST",
+            "sortNum": 50000,
+            "created": "2026-12-15T19:52:35.827Z",
+            "modified": "2026-12-15T19:52:35.827Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"nom\": \"Test2\",",
+                    "  \"prenom\": \"Patient\",",
+                    "  \"email\": \"patient@medicascan.tn\",",
+                    "  \"motDePasse\": \"Patient1234!\",",
+                    "  \"telephone\": \"+216 20 000 000\",",
+                    "  \"dateNaissance\": \"1995-03-21\",",
+                    "  \"sexe\": \"M\",",
+                    "  \"groupeSanguin\": \"O+\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"409 Conflict\", () => pm.response.to.have.status(409));",
+                            "pm.test(\"Message explicite\", () => {",
+                            "    pm.expect(pm.response.json().message).to.include(\"existe déjà\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "3788f9c5-3650-4ecd-948b-860805f6f6c4",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "b32006a4-c5bb-4104-b230-48ae5121b1f0",
+            "name": "1.3 – Inscription avec des données invalides",
+            "url": "{{baseUrl}}/api/auth/register",
+            "method": "POST",
+            "sortNum": 60000,
+            "created": "2026-12-15T19:57:22.427Z",
+            "modified": "2026-12-15T19:57:22.427Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"nom\": \"\",",
+                    "  \"prenom\": \"X\",",
+                    "  \"email\": \"pas-un-email\",",
+                    "  \"motDePasse\": \"court\",",
+                    "  \"groupeSanguin\": \"Z+\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                            "pm.test(\"Une erreur par champ invalide\", () => {",
+                            "    const details = pm.response.json().details;",
+                            "    pm.expect(details).to.have.all.keys(\"nom\", \"email\", \"motDePasse\", \"groupeSanguin\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "4c97fd8c-1689-4dc9-99a9-91f6dcc53de1",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "b32006a4-c5bb-4104-b230-48ae5121b1f0",
+            "name": "1.4 – Connexion avec un mauvais mot de passe ",
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "sortNum": 70000,
+            "created": "2026-12-15T19:59:16.755Z",
+            "modified": "2026-12-15T19:59:16.755Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ ",
+                    "  \"email\": \"patient@medicascan.tn\", ",
+                    "  \"motDePasse\": \"Faux12345\" ",
+                    "}"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"401 Unauthorized\", () => pm.response.to.have.status(401));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "11427efe-5b17-418c-a093-5e2e157e3930",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "b32006a4-c5bb-4104-b230-48ae5121b1f0",
+            "name": "1.5 – Connexion patient",
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "sortNum": 80000,
+            "created": "2026-12-15T20:00:37.436Z",
+            "modified": "2026-12-15T20:00:37.436Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ ",
+                    "  \"email\": \"patient@medicascan.tn\", ",
+                    "  \"motDePasse\": \"Patient123!\" ",
+                    "}"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                            "",
+                            "const json = pm.response.json();",
+                            "",
+                            "// === Récupération automatique du jeton ===",
+                            "pm.environment.set(\"token\", json.token);",
+                            "pm.environment.set(\"patientAmiraId\", json.utilisateur.id);",
+                            "",
+                            "pm.test(\"Jeton enregistre dans l'environnement\", () => {",
+                            "    pm.expect(pm.environment.get(\"token\")).to.eql(json.token);",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "3568e36f-d246-4548-9f9b-90022b42e7f6",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "b32006a4-c5bb-4104-b230-48ae5121b1f0",
+            "name": "1.6 – Qui suis-je ?",
+            "url": "{{baseUrl}}/api/auth/me",
+            "method": "GET",
+            "sortNum": 90000,
+            "created": "2026-12-15T20:01:59.649Z",
+            "modified": "2026-12-15T20:01:59.649Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjQ4OTQsImV4cCI6MTc5NzQ1MTI5NH0.a_sjrky879IAtUrZf6bUhtrIIzITOrUGdW8xUZkQGmNwZrYUD2C-HwAm2ma7khjEtjysuHm8h1tVnWUYWw0fGQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 OK et bon utilisateur\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.expect(pm.response.json().email).to.eql(\"patient@medicascan.tn\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "ba11ad5b-164d-4ce3-8334-e8189fbbdc2b",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "b32006a4-c5bb-4104-b230-48ae5121b1f0",
+            "name": "1.7 – Sans jeton",
+            "url": "{{baseUrl}}/api/patients/me",
+            "method": "GET",
+            "sortNum": 100000,
+            "created": "2026-12-15T20:02:44.501Z",
+            "modified": "2026-12-15T20:02:44.501Z",
+            "headers": [],
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"401 sans jeton\", () => pm.response.to.have.status(401));",
+                            "pm.test(\"Erreur au format JSON commun\", () => {",
+                            "    pm.expect(pm.response.json()).to.have.all.keys(",
+                            "        \"statut\", \"erreur\", \"message\", \"chemin\", \"horodatage\", \"details\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "bb532754-a37e-448d-a750-864bd8f451ee",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "b32006a4-c5bb-4104-b230-48ae5121b1f0",
+            "name": "1.8 – Jeton falsifié",
+            "url": "{{baseUrl}}/api/patients/me",
+            "method": "GET",
+            "sortNum": 110000,
+            "created": "2026-12-15T20:04:15.058Z",
+            "modified": "2026-12-15T20:04:15.058Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjUxMjAsImV4cCI6MTc5NzQ1MTUyMH0.S5awu_UNEMMaEJD0R2LKDP972I90ixBv94Njqn9nTkMBJVTBExgkZqtskfDjeJoWPts7t0FwOZipY2i_fCXmsg abc"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"401 avec une signature invalide\", () => pm.response.to.have.status(401));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "b1330cc6-d04d-4d03-a7c6-a238f61bc9fc",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "216f2653-37d2-4ff1-862f-821c9ea46398",
+            "name": "2.1 – Mon dossier",
+            "url": "{{baseUrl}}/api/patients/me",
+            "method": "GET",
+            "sortNum": 120000,
+            "created": "2026-12-15T20:07:34.502Z",
+            "modified": "2026-12-15T20:07:34.502Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjUzMDQsImV4cCI6MTc5NzQ1MTcwNH0.TTYYEmaO2ZlNSFUonTXhU1G39KRkAtdvskJdEr-XHCJ8LNf3kyOGRiqI-1pgPavdAfcHyUahrY3i3UWkbQHmEw"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                            "",
+                            "const json = pm.response.json();",
+                            "",
+                            "pm.test(\"Allergie a la penicilline presente\", () => {",
+                            "    pm.expect(json.allergies.map(a => a.substance)).to.include(\"Pénicilline\");",
+                            "});",
+                            "pm.test(\"Au moins un traitement en cours\", () => {",
+                            "    pm.expect(json.traitements.length).to.be.at.least(1);",
+                            "});",
+                            "pm.test(\"Age calcule automatiquement\", () => {",
+                            "    pm.expect(json.age).to.be.a(\"number\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "8abf5be8-ab02-4048-892b-2c419005e0e9",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "216f2653-37d2-4ff1-862f-821c9ea46398",
+            "name": "2.2 – Modifier mon profil",
+            "url": "{{baseUrl}}/api/patients/me",
+            "method": "PUT",
+            "sortNum": 130000,
+            "created": "2026-12-15T20:10:26.550Z",
+            "modified": "2026-12-15T20:10:26.550Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"poids\": 63.5, \"telephone\": \"+216 22 111 222\" }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjUzMTMsImV4cCI6MTc5NzQ1MTcxM30.Vg7dh-E76V-uBd5SiSexP6gHyfGhVMaxmxNA_j8r2tmwuCj9VuhR4KyPXPo7LpPQqgat1OHiKIBPwI-EyhH0KA"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Profil mis a jour\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.expect(pm.response.json().poids).to.eql(63.5);",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "ebd4e50a-d7b8-4e69-a412-f4a11da774c2",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "216f2653-37d2-4ff1-862f-821c9ea46398",
+            "name": "2.3 – Ajouter une allergie",
+            "url": "{{baseUrl}}/api/patients/me/allergies",
+            "method": "POST",
+            "sortNum": 140000,
+            "created": "2026-12-15T20:12:13.660Z",
+            "modified": "2026-12-15T20:12:13.660Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"substance\": \"Arachide\", \"severite\": \"MODEREE\" }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjUzMTMsImV4cCI6MTc5NzQ1MTcxM30.Vg7dh-E76V-uBd5SiSexP6gHyfGhVMaxmxNA_j8r2tmwuCj9VuhR4KyPXPo7LpPQqgat1OHiKIBPwI-EyhH0KA"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "// 201 au premier passage, 409 aux suivants (allergie deja enregistree)",
+                            "pm.test(\"201 ou 409\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "d7c3b541-cf4f-4812-9b9c-2e1ce6babacc",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "216f2653-37d2-4ff1-862f-821c9ea46398",
+            "name": "2.4 – Un patient tente une route admin",
+            "url": "{{baseUrl}}/api/admin/utilisateurs",
+            "method": "GET",
+            "sortNum": 150000,
+            "created": "2026-12-15T20:13:38.688Z",
+            "modified": "2026-12-15T20:13:38.688Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjUzMTMsImV4cCI6MTc5NzQ1MTcxM30.Vg7dh-E76V-uBd5SiSexP6gHyfGhVMaxmxNA_j8r2tmwuCj9VuhR4KyPXPo7LpPQqgat1OHiKIBPwI-EyhH0KA"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"403 Forbidden\", () => pm.response.to.have.status(403));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "ff01947f-eee8-4ecf-9a80-3e5c00515cc7",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "216f2653-37d2-4ff1-862f-821c9ea46398",
+            "name": "2.5 – Un patient tente une route médecin",
+            "url": "{{baseUrl}}/api/medecin/patients",
+            "method": "GET",
+            "sortNum": 160000,
+            "created": "2026-12-15T20:15:20.964Z",
+            "modified": "2026-12-15T20:15:20.964Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXRpZW50QG1lZGljYXNjYW4udG4iLCJpZCI6Mywicm9sZSI6IlBBVElFTlQiLCJpYXQiOjE3OTczNjU3NzksImV4cCI6MTc5NzQ1MjE3OX0.XnT6XZg1gU4FKFP0RELbVMXokQiA9ws1ptnbLHmXQwFF68IOVWkf59NwFuXwmlpJobphhVp-sm_nlkA7oV7i-Q"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"403 Forbidden\", () => pm.response.to.have.status(403));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "d744aeb8-012f-4c4b-9c2f-bb4a27e39f91",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "59fbbea0-05e5-4a6a-955c-cc917b9be220",
+            "name": "4.1 – Connexion médecin",
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "sortNum": 170000,
+            "created": "2026-12-15T20:17:50.866Z",
+            "modified": "2026-12-15T20:17:50.866Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"email\": \"medecin@medicascan.tn\", \"motDePasse\": \"Medecin123!\" }"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                            "pm.environment.set(\"token\", pm.response.json().token);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "87f4ac06-90eb-4aa9-897b-7c1f5766da40",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "59fbbea0-05e5-4a6a-955c-cc917b9be220",
+            "name": "4.2 – Mes patients",
+            "url": "{{baseUrl}}/api/medecin/patients",
+            "method": "GET",
+            "sortNum": 180000,
+            "created": "2026-12-15T20:19:33.360Z",
+            "modified": "2026-12-15T20:19:33.360Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNjU5ODEsImV4cCI6MTc5NzQ1MjM4MX0.jNECB0T7lVppxrUCYt3HHPrK3_rTV0IVvizVOmoZZtIAtSFNXuzLGhFK0dT6x99oMqX5OgQpiPiotUBzCMdD_g"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Amira fait partie de mes patients\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    const ids = pm.response.json().map(p => p.id);",
+                            "    pm.expect(ids).to.include(pm.environment.get(\"patientAmiraId\"));",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "d32c3471-4c2d-4bee-8a6f-a57e0eecff0a",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "59fbbea0-05e5-4a6a-955c-cc917b9be220",
+            "name": "4.3 – Dossier d'un patient suivi",
+            "url": "{{baseUrl}}/api/medecin/patients/3/dossier",
+            "method": "GET",
+            "sortNum": 190000,
+            "created": "2026-12-15T20:22:46.881Z",
+            "modified": "2026-12-15T20:22:46.881Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNjU5ODEsImV4cCI6MTc5NzQ1MjM4MX0.jNECB0T7lVppxrUCYt3HHPrK3_rTV0IVvizVOmoZZtIAtSFNXuzLGhFK0dT6x99oMqX5OgQpiPiotUBzCMdD_g"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 et allergies visibles par le medecin\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.expect(pm.response.json().allergies).to.not.be.empty;",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "738498bb-54ee-4edb-9d15-f035b890c84f",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "59fbbea0-05e5-4a6a-955c-cc917b9be220",
+            "name": "4.4 – Dossier d'un patient NON suivi",
+            "url": "{{baseUrl}}/api/medecin/patients/4/dossier",
+            "method": "GET",
+            "sortNum": 200000,
+            "created": "2026-12-15T20:23:53.970Z",
+            "modified": "2026-12-15T20:23:53.970Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNjU5ODEsImV4cCI6MTc5NzQ1MjM4MX0.jNECB0T7lVppxrUCYt3HHPrK3_rTV0IVvizVOmoZZtIAtSFNXuzLGhFK0dT6x99oMqX5OgQpiPiotUBzCMdD_g"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"403 : le medecin ne suit pas ce patient\", () => pm.response.to.have.status(403));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "4e527249-1756-4746-9323-1e269d2b4cdf",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "59fbbea0-05e5-4a6a-955c-cc917b9be220",
+            "name": "4.5 – Identifiant invalide",
+            "url": "{{baseUrl}}/api/medecin/patients/abc/dossier",
+            "method": "GET",
+            "sortNum": 210000,
+            "created": "2026-12-15T20:26:31.040Z",
+            "modified": "2026-12-15T20:26:31.040Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZWRlY2luQG1lZGljYXNjYW4udG4iLCJpZCI6Miwicm9sZSI6Ik1FREVDSU4iLCJpYXQiOjE3OTczNjU5ODEsImV4cCI6MTc5NzQ1MjM4MX0.jNECB0T7lVppxrUCYt3HHPrK3_rTV0IVvizVOmoZZtIAtSFNXuzLGhFK0dT6x99oMqX5OgQpiPiotUBzCMdD_g"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : parametre du mauvais type\", () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "145d391e-9d20-41f4-9066-82d8ad83d71a",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "d8a1ab72-034b-4de4-9586-84802cdf8885",
+            "name": "5.1 – Connexion admin",
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "sortNum": 220000,
+            "created": "2026-12-15T20:27:56.549Z",
+            "modified": "2026-12-15T20:27:56.549Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"email\": \"admin@medicascan.tn\", \"motDePasse\": \"Admin123!\" }"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                            "const json = pm.response.json();",
+                            "pm.environment.set(\"token\", json.token);",
+                            "pm.environment.set(\"adminId\", json.utilisateur.id);"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "05d85263-cdec-4824-bd20-ad1e35d86079",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "d8a1ab72-034b-4de4-9586-84802cdf8885",
+            "name": "5.2 – Liste des utilisateurs ",
+            "url": "{{baseUrl}}/api/admin/utilisateurs",
+            "method": "GET",
+            "sortNum": 230000,
+            "created": "2026-12-15T20:29:02.534Z",
+            "modified": "2026-12-15T20:29:02.534Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBtZWRpY2FzY2FuLnRuIiwiaWQiOjEsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NzM2NjU2OCwiZXhwIjoxNzk3NDUyOTY4fQ.u7MYWqYtNqrE8UiQQhbwxbFN2p89xknCe_jEeXHpTQDXbxTHHwUgiGbuamNadr6BCoTAIhw4EGlZ5XH4a3ftIQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"200 et aucun mot de passe expose\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    const utilisateurs = pm.response.json();",
+                            "    pm.expect(utilisateurs.length).to.be.at.least(4);",
+                            "    utilisateurs.forEach(u => pm.expect(u).to.not.have.property(\"motDePasse\"));",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "066f4729-3363-4a08-82d6-04046bbf423e",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "d8a1ab72-034b-4de4-9586-84802cdf8885",
+            "name": "5.3 – Créer un médecin",
+            "url": "{{baseUrl}}/api/admin/medecins",
+            "method": "POST",
+            "sortNum": 240000,
+            "created": "2026-12-15T20:30:00.573Z",
+            "modified": "2026-12-15T20:30:00.573Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"nom\": \"Gharbi\",",
+                    "  \"prenom\": \"Sonia\",",
+                    "  \"email\": \"sonia@gmail.com\",",
+                    "  \"motDePasse\": \"Medecin123!\",",
+                    "  \"specialite\": \"Cardiologie\",",
+                    "  \"numeroOrdre\": \"TN005\",",
+                    "  \"etablissement\": \"Hôpital de démonstration\"",
+                    "    }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBtZWRpY2FzY2FuLnRuIiwiaWQiOjEsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NzM2NjU2OCwiZXhwIjoxNzk3NDUyOTY4fQ.u7MYWqYtNqrE8UiQQhbwxbFN2p89xknCe_jEeXHpTQDXbxTHHwUgiGbuamNadr6BCoTAIhw4EGlZ5XH4a3ftIQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "const suffixe = Date.now();",
+                            "pm.environment.set(\"emailMedecin\", \"medecin\" + suffixe + \"@medicascan.tn\");",
+                            "pm.environment.set(\"numeroOrdre\", \"TN-\" + suffixe);",
+                            "pm.test(\"201 et role MEDECIN\", () => {",
+                            "    pm.response.to.have.status(201);",
+                            "    pm.expect(pm.response.json().role).to.eql(\"MEDECIN\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "3b1078b3-7d06-41c7-8f75-b35331edcece",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "d8a1ab72-034b-4de4-9586-84802cdf8885",
+            "name": "5.4 – Désactiver le patient créé en 1.1",
+            "url": "{{baseUrl}}/api/admin/utilisateurs/4/activation",
+            "method": "PUT",
+            "sortNum": 250000,
+            "created": "2026-12-15T20:41:15.823Z",
+            "modified": "2026-12-15T20:41:15.823Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"actif\": false }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBtZWRpY2FzY2FuLnRuIiwiaWQiOjEsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NzM2NjU2OCwiZXhwIjoxNzk3NDUyOTY4fQ.u7MYWqYtNqrE8UiQQhbwxbFN2p89xknCe_jEeXHpTQDXbxTHHwUgiGbuamNadr6BCoTAIhw4EGlZ5XH4a3ftIQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"Compte desactive\", () => {",
+                            "    pm.response.to.have.status(200);",
+                            "    pm.expect(pm.response.json().actif).to.eql(false);",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "40f8208e-cece-44f9-98c9-f0aef77a9c4c",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "d8a1ab72-034b-4de4-9586-84802cdf8885",
+            "name": "5.5 – L'admin tente de se désactiver lui-même",
+            "url": "{{baseUrl}}/api/admin/utilisateurs/1/activation",
+            "method": "PUT",
+            "sortNum": 260000,
+            "created": "2026-12-15T20:43:33.034Z",
+            "modified": "2026-12-15T20:43:33.034Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"actif\": false }"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBtZWRpY2FzY2FuLnRuIiwiaWQiOjEsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NzM2NjU2OCwiZXhwIjoxNzk3NDUyOTY4fQ.u7MYWqYtNqrE8UiQQhbwxbFN2p89xknCe_jEeXHpTQDXbxTHHwUgiGbuamNadr6BCoTAIhw4EGlZ5XH4a3ftIQ"
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"400 : regle metier\", () => pm.response.to.have.status(400));"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "_id": "cf1cf4d8-cf65-4269-90b6-5531ac940170",
+            "colId": "2570f20a-8459-4d28-963e-bc00871b858e",
+            "containerId": "d8a1ab72-034b-4de4-9586-84802cdf8885",
+            "name": "5.6 – Le patient désactivé tente de se connecter",
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "sortNum": 270000,
+            "created": "2026-12-15T20:47:05.952Z",
+            "modified": "2026-12-15T20:47:05.952Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{ \"email\": \"test@example.com\", \"motDePasse\": \"Test1234!\" }"
+                ],
+                "form": []
+            },
+            "postReq": {
+                "inlineScripts": [
+                    {
+                        "script": [
+                            "pm.test(\"403 : compte desactive\", () => {",
+                            "    pm.response.to.have.status(403);",
+                            "    pm.expect(pm.response.json().message).to.include(\"désactivé\");",
+                            "});"
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "ref": "-_vb41MSUjmbxN3eIyDjA4nclVS_Z0Zg8gL88IxjJ9mXh2wLrC8n2ehNxUupDekvI3m4z3xNpU0q0LtGYSU_7g"
+}
