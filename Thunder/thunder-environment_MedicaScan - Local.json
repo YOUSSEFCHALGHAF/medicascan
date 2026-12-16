@@ -1,0 +1,26 @@
+{
+    "clientName": "Thunder Client",
+    "environmentName": "MedicaScan - Local",
+    "environmentId": "2da0aa91-eaf4-4649-b5cb-58d703d21eac",
+    "dateExported": "2026-12-16T10:10:35.098Z",
+    "version": "1.2",
+    "variables": [
+        {
+            "name": "baseUrl",
+            "value": "http://localhost:8081"
+        },
+        {
+            "name": "ollamaUrl",
+            "value": "http://localhost:11434"
+        },
+        {
+            "name": "modele",
+            "value": "llama3.1:8b"
+        },
+        {
+            "name": "token",
+            "value": ""
+        }
+    ],
+    "ref": "flLRFNBJJBFe9acBhQOKkOLuJXkeI4Ri2Yh0JQ0i--p_8Fm3gVeby0vrtj_9mXd6"
+}
